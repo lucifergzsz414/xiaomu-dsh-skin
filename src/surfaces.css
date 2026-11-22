@@ -1,0 +1,345 @@
+/* Native DSH 0.1.1-rc.2 reading, settings and overlay surfaces.
+   The host continues to own sizing, placement, scrolling and every action. */
+
+/* Chat keeps its native reading column. Only actual text responses carry the
+   existing Xiaomu avatar; an assistant step containing tools alone does not. */
+html[data-xiaomu-skin] [data-chat-flow-kind="assistant-step"]:not(:has(.Sxvs8a_root))::before {
+  content: none;
+}
+
+html[data-xiaomu-skin] [data-chat-flow-kind="assistant-step"]:has(.Sxvs8a_root)::before {
+  width: 40px;
+  height: 44px;
+  margin-bottom: 10px;
+}
+
+html[data-xiaomu-skin] .wSkVaW_header {
+  background: var(--dsw-alias-bg-base);
+}
+
+html[data-xiaomu-skin] .wSkVaW_tabActive {
+  color: var(--dsw-alias-brand-text);
+}
+
+html[data-xiaomu-skin] .wSkVaW_tabActive::after {
+  background: var(--xm-brass);
+}
+
+html[data-xiaomu-skin] .gdEzaW_bubble {
+  background: var(--dsw-specific-bubble);
+  border-color: var(--dsw-alias-border-l2);
+  box-shadow: inset -2px 0 0 color-mix(in srgb, var(--xm-rose) 38%, transparent);
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body {
+  min-width: 0;
+}
+
+html[data-xiaomu-skin] .Md3f7G_turnStatus[role="status"] {
+  color: var(--dsw-alias-brand-text);
+  background-image: linear-gradient(90deg,
+    var(--dsw-alias-brand-text) 0%, var(--dsw-alias-brand-text) 40%,
+    var(--dsw-alias-label-secondary) 50%,
+    var(--dsw-alias-brand-text) 60%, var(--dsw-alias-brand-text) 100%);
+}
+
+html[data-xiaomu-skin] .Md3f7G_turnStatusClock {
+  color: var(--dsw-alias-label-secondary);
+  -webkit-text-fill-color: currentColor;
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body ._markdown_1r4m5_5 {
+  font-size: var(--xm-message-size, 16px);
+  line-height: 1.75;
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body :is(h1, h2, h3) {
+  color: var(--dsw-alias-label-primary);
+  font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  font-weight: 500;
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body blockquote {
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-bg-module-platform);
+  border-left: 2px solid var(--xm-brass);
+  border-radius: 0 6px 6px 0;
+  padding: 10px 14px;
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body a {
+  color: var(--dsw-alias-brand-text);
+  text-decoration: underline;
+  text-decoration-color: var(--dsw-alias-border-l4);
+  text-underline-offset: 3px;
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body a:hover {
+  text-decoration-color: currentColor;
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body :not(pre) > code {
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 4px;
+}
+
+/* Code highlighting and copy controls remain native. Long source lines and
+   tables scroll within their own surface instead of widening the chat. */
+html[data-xiaomu-skin] :is(.md-code-block, ._block_178r4_4) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  --dsl-code-block-border-radius: 8px;
+}
+
+html[data-xiaomu-skin] ._banner_178r4_21 {
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-module-platform);
+}
+
+html[data-xiaomu-skin] :is(.md-code-block, ._block_178r4_4) pre {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  word-break: normal;
+  overscroll-behavior-x: contain;
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 {
+  box-sizing: border-box;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  overflow-x: auto;
+  padding-bottom: 0;
+  scrollbar-width: thin;
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 th {
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-primary);
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 :is(th, td):first-child {
+  padding-left: 14px;
+}
+
+html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 :is(th, td):last-child {
+  padding-right: 14px;
+}
+
+/* Tool summaries, terminal status and approval strips retain their native
+   success / warning / error colors and their disclosure controls. */
+html[data-xiaomu-skin] :is(.o3BgMG_ioCard, .CY-8Ka_ioCard) {
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px var(--xm-paper-shadow);
+}
+
+html[data-xiaomu-skin] :is(.o3BgMG_ioDivider, .CY-8Ka_ioDivider) {
+  background: var(--dsw-alias-border-l2);
+}
+
+html[data-xiaomu-skin] :is(.o3BgMG_ioLabel, .CY-8Ka_ioLabel) {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+html[data-xiaomu-skin] :is(.o3BgMG_terminalBody, .CY-8Ka_terminal, ._block_10eou_7) {
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  --dsl-terminal-radius: 8px;
+}
+
+html[data-xiaomu-skin] :is(.o3BgMG_inspectButton, .CY-8Ka_inspectButton) {
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+html[data-xiaomu-skin] .bqrRRG_card,
+html[data-xiaomu-skin] .LVzXQa_card {
+  border-color: var(--dsw-alias-state-warn-secondary);
+  border-radius: 10px;
+  box-shadow: 0 3px 12px var(--xm-paper-shadow);
+}
+
+html[data-xiaomu-skin] .Mbwy4a_card {
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  box-shadow: 0 3px 12px var(--xm-paper-shadow);
+}
+
+html[data-xiaomu-skin] .Mbwy4a_option {
+  border-radius: 6px;
+}
+
+/* Settings: one paper-and-sage shell, with clear native selected states. No
+   dimensions or overflow rules replace the existing responsive settings. */
+html[data-xiaomu-skin] .VOzbGW_panel {
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 16px;
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: 0 12px 36px var(--xm-paper-shadow);
+}
+
+html[data-xiaomu-skin] .VOzbGW_nav {
+  background: var(--dsw-specific-sidebar-fill);
+}
+
+html[data-xiaomu-skin] .VOzbGW_navTitle {
+  font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+html[data-xiaomu-skin] .VOzbGW_navTitle::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 28px;
+  margin-right: 8px;
+  vertical-align: -7px;
+  background: var(--xm-reading-avatar) center / contain no-repeat;
+  pointer-events: none;
+}
+
+html[data-xiaomu-skin] .VOzbGW_navCell {
+  border-radius: 6px;
+}
+
+html[data-xiaomu-skin] .VOzbGW_navCell.VOzbGW_active {
+  background: var(--dsw-specific-sidebar-nav-item-active);
+  box-shadow: inset 2px 0 0 var(--xm-brass);
+}
+
+html[data-xiaomu-skin] .VOzbGW_header {
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+
+html[data-xiaomu-skin] .VOzbGW_options {
+  color: var(--dsw-alias-label-primary);
+}
+
+html[data-xiaomu-skin] :is(.zGbnIq_title, .rtSEdW_title, .pbvGtq_heading, .qSYn7G_catalogHeading h3) {
+  font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+html[data-xiaomu-skin] :is(.zGbnIq_rowCard, .rtSEdW_card, .YyYd_a_card, .qSYn7G_card) {
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+html[data-xiaomu-skin] :is(.rtSEdW_cardActive, .YyYd_a_cardOpen, .qSYn7G_card[data-open="true"]) {
+  background: var(--dsw-alias-bg-module-platform);
+}
+
+html[data-xiaomu-skin] :is(.zGbnIq_fieldLabel, .zGbnIq_modelFieldLabel, .rtSEdW_fieldLabel, .At1oFq_label) {
+  color: var(--dsw-alias-label-primary);
+  font-weight: 500;
+}
+
+html[data-xiaomu-skin] :is(.zGbnIq_input, .rtSEdW_input, .At1oFq_input, .qSYn7G_search input) {
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+html[data-xiaomu-skin] .VOzbGW_options :is(input, textarea):not(:disabled)::placeholder {
+  color: var(--dsw-alias-label-secondary);
+}
+
+html[data-xiaomu-skin] :is(.zGbnIq_primaryButton, .zGbnIq_secondaryButton, .zGbnIq_addButton, .zGbnIq_addModelButton, .rtSEdW_secondaryButton, .rtSEdW_creatorButton, .YyYd_a_discard, .YyYd_a_save) {
+  border-radius: 6px;
+}
+
+html[data-xiaomu-skin] .rtSEdW_cardBroken {
+  border-color: var(--dsw-alias-state-warn-secondary);
+}
+
+/* The shared primitives render menus and submenus in their native portals.
+   Their anchoring, hover bridges, focus management and danger rows stay intact. */
+html[data-xiaomu-skin] :is(._list_19372_8, ._submenu_19372_9) {
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  background: var(--dsw-specific-menu);
+  box-shadow: 0 5px 18px var(--xm-paper-shadow);
+}
+
+html[data-xiaomu-skin] ._item_19372_91 {
+  border-radius: 5px;
+}
+
+html[data-xiaomu-skin] ._item_19372_91._selected_19372_188:not(._danger_19372_193) {
+  background: var(--dsw-specific-sidebar-nav-item-active);
+}
+
+html[data-xiaomu-skin] ._dialog_15u5s_22 {
+  border-color: var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: 0 10px 28px var(--xm-paper-shadow);
+}
+
+html[data-xiaomu-skin] ._header_15u5s_45 {
+  border-bottom: 1px solid var(--dsw-alias-border-l1);
+}
+
+html[data-xiaomu-skin] ._title_15u5s_53 {
+  color: var(--dsw-alias-label-primary);
+  font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  font-size: 20px;
+  line-height: 1.4;
+  font-weight: 400;
+}
+
+html[data-xiaomu-skin] ._toast_fvpz7_7 {
+  border: 1px solid var(--dsw-alias-border-l3);
+  border-radius: 8px;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-bg-layer-1);
+  box-shadow: 0 4px 16px var(--xm-paper-shadow);
+}
+
+html[data-xiaomu-skin] ._bubble_owhem_8 {
+  border: 1px solid var(--dsw-alias-border-l3);
+  border-radius: 6px;
+}
+
+@media (max-width: 800px) {
+  html[data-xiaomu-skin] .Sxvs8a_body .md-table-wide {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  html[data-xiaomu-skin] .Mbwy4a_footer {
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 10px;
+  }
+
+  html[data-xiaomu-skin] .Mbwy4a_footerActions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    max-width: 100%;
+    margin-left: auto;
+  }
+
+  html[data-xiaomu-skin] :is(.zGbnIq_title, .rtSEdW_title, .pbvGtq_heading, .qSYn7G_catalogHeading h3, ._title_15u5s_53) {
+    font-size: 18px;
+  }
+
+  html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 :is(th, td) {
+    padding: 8px 12px;
+  }
+}

@@ -1,0 +1,5 @@
+node_modules/
+lib/
+*.tgz
+.codebase-memory/
+.DS_Store
