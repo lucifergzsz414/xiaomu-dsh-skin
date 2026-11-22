@@ -18,7 +18,7 @@
 
 请先确认本机已安装 DSH、Node.js 20 或更新版本，以及 DSH 原生插件管理使用的 pnpm。
 
-在 [v1.0.0-rc.2 发布页](https://github.com/lucifergzsz414/xiaomu-dsh-skin/releases/tag/v1.0.0-rc.2) 下载 `小睦DSH皮肤-1.0.0-rc.2-试用包.zip`（含原生插件 `dsh-xiaomu-skin-1.0.0-rc.2.tgz`、`先看这里.md`、`SHA256SUMS.txt`），也可直接单下 `dsh-xiaomu-skin-1.0.0-rc.2.tgz`。
+在 [v1.0.0-rc.2 发布页](https://github.com/lucifergzsz414/xiaomu-dsh-skin/releases/tag/v1.0.0-rc.2) 下载 `xiaomu-dsh-skin-1.0.0-rc.2-windows-trial.zip`（含原生插件 `dsh-xiaomu-skin-1.0.0-rc.2.tgz`、`先看这里.md`、`SHA256SUMS.txt`），也可直接单下 `dsh-xiaomu-skin-1.0.0-rc.2.tgz`。
 
 解压 ZIP，在 `.tgz` 所在文件夹打开 PowerShell，原样运行：
 
