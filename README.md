@@ -2,11 +2,11 @@
 
 纸白底上铺开浅绿，带一点琴身粉，窗边的小睦在背景里轻轻动着。这是给 DeepSeek Harness（DSH）安装的小睦主题皮肤插件。
 
-当前试用版为 **1.0.0-rc.2**，适配 **DSH 0.1.1-rc.2**。
+当前修正版试用包为 **1.0.0-rc.3**，修正侧栏左上角图标与两行名称显示不全的问题。基础适配版本为 **DSH 0.1.1-rc.2**；品牌区域的高度调整不再依赖构建时变化的 CSS 类名前缀。
 
-[下载 RC2 试用包](https://github.com/lucifergzsz414/xiaomu-dsh-skin/releases/tag/v1.0.0-rc.2)
+[此前的 RC2 发布页](https://github.com/lucifergzsz414/xiaomu-dsh-skin/releases/tag/v1.0.0-rc.2)
 
-本机升级和片头验收已通过，欢迎帮忙补一轮其他 Windows 电脑的安装、启动和卸载。
+这次只调整品牌容器高度，保留原来的按钮、工作区、会话和片头。请试装者重点检查展开、折叠侧栏后，图标和名称是否完整显示。
 
 ## 界面与设置
 
@@ -18,12 +18,12 @@
 
 请先确认本机已安装 DSH、Node.js 20 或更新版本，以及 DSH 原生插件管理使用的 pnpm。
 
-在 [v1.0.0-rc.2 发布页](https://github.com/lucifergzsz414/xiaomu-dsh-skin/releases/tag/v1.0.0-rc.2) 下载 `xiaomu-dsh-skin-1.0.0-rc.2-windows-trial.zip`（含原生插件 `dsh-xiaomu-skin-1.0.0-rc.2.tgz`、`先看这里.md`、`SHA256SUMS.txt`），也可直接单下 `dsh-xiaomu-skin-1.0.0-rc.2.tgz`。
+本次提供的 `xiaomu-dsh-skin-1.0.0-rc.3-sidebar-fix.zip` 包含原生插件 `dsh-xiaomu-skin-1.0.0-rc.3.tgz`、`先看这里.md` 和 `SHA256SUMS.txt`。
 
 解压 ZIP，在 `.tgz` 所在文件夹打开 PowerShell，原样运行：
 
 ```powershell
-$skinPackagePath = (Resolve-Path -LiteralPath '.\dsh-xiaomu-skin-1.0.0-rc.2.tgz').Path
+$skinPackagePath = (Resolve-Path -LiteralPath '.\dsh-xiaomu-skin-1.0.0-rc.3.tgz').Path
 dsh plugin --profile web add ('"' + $skinPackagePath + '"')
 ```
 

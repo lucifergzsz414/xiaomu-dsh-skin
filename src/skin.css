@@ -175,6 +175,32 @@ html[data-xiaomu-skin] .hHd-Xa_brandName:has(.xm-brand-copy) {
   height: auto;
 }
 
+/* Brand slots keep their own height when DSH rebuilds its CSS class names. */
+html[data-xiaomu-skin] [data-slot="sidebar"] div:has(> button .xm-brand-copy) {
+  height: auto;
+  min-height: 72px;
+  flex-shrink: 0;
+}
+
+html[data-xiaomu-skin] [data-slot="sidebar"] button:has(.xm-brand-copy) {
+  height: auto;
+  min-height: 48px;
+}
+
+html[data-xiaomu-skin] [data-slot="sidebar"] button span:has(.xm-brand-copy) {
+  height: auto;
+}
+
+html[data-xiaomu-skin] [data-slot="sidebar"]:not(:has(.xm-brand-copy)) .xm-brand-mark {
+  width: 30px;
+  height: 30px;
+}
+
+html[data-xiaomu-skin] [data-slot="sidebar"]:not(:has(.xm-brand-copy)) .xm-brand-mark svg {
+  width: 22px;
+  height: 22px;
+}
+
 html[data-xiaomu-skin] .hHd-Xa_collapsed .xm-brand-mark {
   width: 30px;
   height: 30px;
