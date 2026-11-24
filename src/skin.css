@@ -1,4 +1,4 @@
-/* Native DSH 0.1.1-rc.2 surfaces. Functional layout, labels and controls stay
+/* Native DSH surfaces. Functional layout, labels and controls stay
    with DSH; this stylesheet only changes paint and restrained ornament. */
 html[data-xiaomu-skin] body {
   --xm-brass: #a68b50;
@@ -69,6 +69,10 @@ html[data-xiaomu-skin] [data-composer-card] textarea::placeholder {
   color: var(--dsw-alias-label-secondary);
 }
 
+html[data-xiaomu-skin] [data-composer-placeholder] {
+  color: var(--dsw-alias-label-secondary);
+}
+
 html[data-xiaomu-skin] .pXSMma_headlineText {
   font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
   font-weight: 400;
@@ -77,7 +81,7 @@ html[data-xiaomu-skin] .pXSMma_headlineText {
 
 /* Native chat and tool surfaces keep the host's 16px markdown typography,
    syntax colors, disclosure arrows, keyboard focus and overflow handling. */
-html[data-xiaomu-skin] [data-chat-flow] .gdEzaW_bubble {
+html[data-xiaomu-skin] [data-chat-flow] :is(.gdEzaW_bubble, .Sixlwa_bubble) {
   border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 12px 12px 4px 12px;
 }
@@ -111,7 +115,7 @@ html[data-xiaomu-skin] [role="dialog"] {
 }
 
 /* Color-only focus reinforcement leaves each native outline and hit area. */
-html[data-xiaomu-skin] :is(button, a, input, textarea, select):focus-visible {
+html[data-xiaomu-skin] :is(button, a, input, textarea, select, [contenteditable="true"]):focus-visible {
   outline-color: var(--xm-focus);
 }
 
@@ -175,20 +179,17 @@ html[data-xiaomu-skin] .hHd-Xa_brandName:has(.xm-brand-copy) {
   height: auto;
 }
 
-/* Brand slots keep their own height when DSH rebuilds its CSS class names. */
-html[data-xiaomu-skin] [data-slot="sidebar"] div:has(> button .xm-brand-copy) {
+/* Desktop and read-only brands may be spans instead of buttons. The native
+   window-drag surface and controls remain in charge of their behavior. */
+html[data-xiaomu-skin] [data-slot="sidebar"] div:has(> :is(button, span) .xm-brand-copy) {
   height: auto;
   min-height: 72px;
   flex-shrink: 0;
 }
 
-html[data-xiaomu-skin] [data-slot="sidebar"] button:has(.xm-brand-copy) {
+html[data-xiaomu-skin] [data-slot="sidebar"] :is(button, span):has(.xm-brand-copy) {
   height: auto;
-  min-height: 48px;
-}
-
-html[data-xiaomu-skin] [data-slot="sidebar"] button span:has(.xm-brand-copy) {
-  height: auto;
+  min-height: 50px;
 }
 
 html[data-xiaomu-skin] [data-slot="sidebar"]:not(:has(.xm-brand-copy)) .xm-brand-mark {
@@ -370,11 +371,15 @@ html[data-xiaomu-skin] svg[data-xm-glyph] > * { opacity: 0; }
 }
 
 .xm-starter-row {
-  display: flex;
+  display: none;
   flex-wrap: wrap;
   gap: 8px;
   min-width: 0;
   margin: 8px 16px 0;
+}
+
+html[data-xiaomu-skin] :is([data-phase="hero"], [data-content-phase="hero"]) .xm-starter-row {
+  display: flex;
 }
 
 .xm-starter {
@@ -436,6 +441,25 @@ html[data-xiaomu-skin] [data-xiaomu-home] {
   position: relative;
 }
 
+/* The public hero-frame HOC keeps the original child tree in place. A paused
+   frame has no layout box and contributes no painted scene. */
+.xm-hero-frame { display: contents; }
+.xm-hero-frame > .xm-scene { display: none; }
+
+html[data-xiaomu-skin] .xm-hero-frame[data-xiaomu-home] {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  isolation: isolate;
+}
+
+html[data-xiaomu-skin] .xm-hero-frame[data-xiaomu-home] > .xm-scene { display: block; }
+html[data-xiaomu-skin] .xm-hero-frame[data-xiaomu-home] > :not(.xm-scene) {
+  position: relative;
+  z-index: 1;
+}
+
 .xm-scene {
   position: absolute;
   inset: 0;
@@ -479,7 +503,8 @@ html[data-xiaomu-skin] [data-chat-flow-kind="assistant-step"]::before {
   pointer-events: none;
 }
 
-html[data-xiaomu-skin] .Sxvs8a_root {
+/* The old conversation and newer chat packages use different text roots. */
+html[data-xiaomu-skin] :is(.Sxvs8a_root, .hWmORq_root) {
   font-size: var(--xm-message-size, 16px);
   line-height: 1.75;
 }
@@ -503,8 +528,8 @@ html[data-xiaomu-skin] .Sxvs8a_root {
 .xm-sidebar-portrait { width: 56px; height: 64px; object-fit: contain; flex: 0 0 auto; }
 .xm-sidebar-action strong { display: block; font-family: "SimSun", serif; font-size: 17px; font-weight: 400; }
 .xm-sidebar-action small { display: block; margin-top: 8px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
-.hHd-Xa_collapsed .xm-sidebar-action { padding: 8px 0; justify-content: center; }
-.hHd-Xa_collapsed .xm-sidebar-portrait { width: 30px; height: 36px; }
+.xm-sidebar-action[data-wide="false"] { padding: 8px 0; justify-content: center; }
+.xm-sidebar-action[data-wide="false"] .xm-sidebar-portrait { width: 30px; height: 36px; }
 
 /* These controls belong to the plugin, including while the skin is paused. */
 .xm-settings { max-width: 760px; margin: 0 auto; padding: 24px; color: var(--dsw-alias-label-primary); }
@@ -587,22 +612,21 @@ html[data-xiaomu-skin] .Sxvs8a_root {
   .xm-settings-footer { flex-wrap: wrap; }
 }
 
-/* The native Settings shell is a fixed-width navigation rail beside its
-   content. Stack it on small windows; keep every native tab in a scrollable
-   row and leave the content's own vertical scroller intact. The Xiaomu page
-   remains usable here while the skin is paused, too. */
+/* Only the older flex-content settings shell needs this narrow layout.
+   Newer grid-area shells already own their responsive navigation. The Xiaomu
+   page remains usable in the older shell while the skin is paused, too. */
 @media (max-width: 600px) {
-  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)) {
+  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)):has(.VOzbGW_content) {
     flex-direction: column;
   }
 
-  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)) .VOzbGW_nav {
+  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)):has(.VOzbGW_content) .VOzbGW_nav {
     width: 100%;
     padding: 16px 12px 8px;
     gap: 8px;
   }
 
-  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)) .VOzbGW_navList {
+  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)):has(.VOzbGW_content) .VOzbGW_navList {
     flex-direction: row;
     flex-shrink: 0;
     gap: 4px;
@@ -612,23 +636,23 @@ html[data-xiaomu-skin] .Sxvs8a_root {
     scrollbar-width: thin;
   }
 
-  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)) .VOzbGW_navCell {
+  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)):has(.VOzbGW_content) .VOzbGW_navCell {
     flex: 0 0 auto;
     padding: 9px 12px;
   }
 
-  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)) .VOzbGW_content {
+  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)):has(.VOzbGW_content) .VOzbGW_content {
     width: 100%;
     min-height: 0;
   }
 
-  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)) .VOzbGW_header {
+  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)):has(.VOzbGW_content) .VOzbGW_header {
     height: 44px;
     padding: 4px 12px 8px;
     align-items: center;
   }
 
-  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)) .VOzbGW_options {
+  :is(html[data-xiaomu-skin] .VOzbGW_panel, .VOzbGW_panel:has(.xm-settings)):has(.VOzbGW_content) .VOzbGW_options {
     padding: 0 16px 16px;
   }
 }

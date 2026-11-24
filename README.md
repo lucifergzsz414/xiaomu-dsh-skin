@@ -2,11 +2,20 @@
 
 纸白底上铺开浅绿，带一点琴身粉，窗边的小睦在背景里轻轻动着。这是给 DeepSeek Harness（DSH）安装的小睦主题皮肤插件。
 
-当前修正版试用包为 **1.0.0-rc.3**，修正侧栏左上角图标与两行名称显示不全的问题。基础适配版本为 **DSH 0.1.1-rc.2**；品牌区域的高度调整不再依赖构建时变化的 CSS 类名前缀。
+当前兼容试用包为 **1.0.0-rc.4**。这次一起适配了旧版与新版的输入接口、首页容器、桌面侧栏和聊天样式。
 
 [此前的 RC2 发布页](https://github.com/lucifergzsz414/xiaomu-dsh-skin/releases/tag/v1.0.0-rc.2)
 
-这次只调整品牌容器高度，保留原来的按钮、工作区、会话和片头。请试装者重点检查展开、折叠侧栏后，图标和名称是否完整显示。
+主题、品牌和外观入口继续通过 DSH 原生服务与插槽接入；原来的工作区、会话、模型、按钮和片头保留。
+
+## 这次兼容了什么
+
+- **侧栏**：覆盖网页、Windows 和 macOS 桌面布局，以及可点击和只读两种品牌容器。
+- **首页**：新版使用原生首页框架插槽，旧版保留原有背景路径；切换聊天或暂停皮肤时保留原生输入节点。
+- **快捷入口**：通过原生草稿接口填入文字，跟随当前输入框的可编辑状态。新版保留选中文字、引用和附件；旧版含引用的草稿由原生输入框继续编辑。
+- **聊天与弹窗**：适配独立聊天模块，正文大小使用共享 Markdown 的字体变量，菜单、弹窗和提示使用语义标记。
+
+已对照官方 **0.1.1-rc.2、0.1.5-rc.1、0.2.2-rc.5** 的组件样式和公开接口进行隔离验证，包含缩放、折叠、只读、草稿与暂停恢复。其他电脑上的完整启动和实际操作，请按下方步骤试装确认。
 
 ## 界面与设置
 
@@ -18,12 +27,12 @@
 
 请先确认本机已安装 DSH、Node.js 20 或更新版本，以及 DSH 原生插件管理使用的 pnpm。
 
-本次提供的 `xiaomu-dsh-skin-1.0.0-rc.3-sidebar-fix.zip` 包含原生插件 `dsh-xiaomu-skin-1.0.0-rc.3.tgz`、`先看这里.md` 和 `SHA256SUMS.txt`。
+本次提供的 `xiaomu-dsh-skin-1.0.0-rc.4-compatibility.zip` 包含原生插件 `dsh-xiaomu-skin-1.0.0-rc.4.tgz`、`先看这里.md` 和 `SHA256SUMS.txt`。
 
 解压 ZIP，在 `.tgz` 所在文件夹打开 PowerShell，原样运行：
 
 ```powershell
-$skinPackagePath = (Resolve-Path -LiteralPath '.\dsh-xiaomu-skin-1.0.0-rc.3.tgz').Path
+$skinPackagePath = (Resolve-Path -LiteralPath '.\dsh-xiaomu-skin-1.0.0-rc.4.tgz').Path
 dsh plugin --profile web add ('"' + $skinPackagePath + '"')
 ```
 

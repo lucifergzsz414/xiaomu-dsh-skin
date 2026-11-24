@@ -29,7 +29,12 @@ function installXiaomuDetails(ctx, React) {
   const menuTabIndexes = new Map();
   let modelFocus = null;
 
+  function legacyMenuLayout() {
+    return !!document.querySelector('style[data-plugin-css="@deepseek-ai/dsh-client-ui-conversation/MessageItem.module.css"]');
+  }
+
   function trackModelFocus(event) {
+    if (!legacyMenuLayout()) { modelFocus = null; return; }
     const menu = event.target.closest?.(modelMenuSelector);
     modelFocus = menu ? { menu, node: event.target } : null;
   }
@@ -39,6 +44,7 @@ function installXiaomuDetails(ctx, React) {
   }
 
   function restoreModelFocus() {
+    if (!legacyMenuLayout()) return;
     for (const menu of menuTabIndexes.keys()) {
       if (!menu.isConnected) menuTabIndexes.delete(menu);
     }
@@ -58,7 +64,7 @@ function installXiaomuDetails(ctx, React) {
   }
 
   function closePermissionMenu(event) {
-    if (event.key !== 'Escape') return;
+    if (event.key !== 'Escape' || !legacyMenuLayout()) return;
     const trigger = document.querySelector('.VOzbGW_panel button.oY77xG_selector[aria-expanded="true"]');
     const menu = document.querySelector('._list_19372_8[role="menu"]');
     if (!trigger || !menu?.getClientRects().length) return;
@@ -120,46 +126,6 @@ function installXiaomuDetails(ctx, React) {
       headline.before(intro);
     }
 
-    const composer = hero.querySelector('.wSkVaW_composerHero');
-    if (!composer) return;
-    let starters = composer.querySelector('.xm-starter-row');
-    if (!starters) {
-      starters = remember(document.createElement('div'));
-      starters.className = 'xm-starter-row';
-      starters.setAttribute('role', 'group');
-      starters.setAttribute('aria-label', '开始入口');
-      for (const [glyph, label, prompt] of [
-        ['folder', '整理一个项目', '先看看这个项目的目录，整理一下接下来要做的事。'],
-        ['code', '一起看代码', '帮我看看这段代码，找出需要修改的地方。'],
-        ['note', '记下一个想法', '把这个想法记下来，整理成几步能做的事。'],
-      ]) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'xm-starter';
-        button.append(icon(glyph), document.createTextNode(label));
-        button.addEventListener('click', () => {
-          const editor = hero.querySelector('textarea.uV2eYG_input');
-          if (!editor || editor.disabled || editor.readOnly || editor.dataset.phase === 'inert') return;
-          const value = editor.value ? `${editor.value}\n${prompt}` : prompt;
-          // Use the native input event so DSH remains the owner of this draft.
-          Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(editor, value);
-          editor.dispatchEvent(new Event('input', { bubbles: true }));
-          editor.focus();
-          editor.setSelectionRange(value.length, value.length);
-        });
-        starters.append(button);
-      }
-      const hint = document.createElement('p');
-      hint.className = 'xm-home-hint';
-      starters.append(hint);
-      composer.append(starters);
-    }
-    const editor = hero.querySelector('textarea.uV2eYG_input');
-    const unavailable = !editor || editor.disabled || editor.readOnly || editor.dataset.phase === 'inert';
-    for (const button of starters.querySelectorAll('button')) button.disabled = unavailable;
-    const hint = starters.querySelector('.xm-home-hint');
-    const text = unavailable ? '先选一个工作区。' : '';
-    if (hint.textContent !== text) hint.textContent = text;
   }
 
   function restoreIcon(svg, previous) {
@@ -205,7 +171,7 @@ function installXiaomuDetails(ctx, React) {
     for (const [button, previous] of settingsLabels) {
       if (!button.isConnected) { restoreSettingsLabel(button, previous); settingsLabels.delete(button); }
     }
-    for (const hero of document.querySelectorAll('div[data-phase="hero"]')) addHomeDetails(hero);
+    for (const hero of document.querySelectorAll('[data-xiaomu-home]')) addHomeDetails(hero);
     for (const node of ownedNodes) if (!node.isConnected) ownedNodes.delete(node);
     restoreModelFocus();
   }

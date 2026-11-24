@@ -1,6 +1,6 @@
 {
   "name": "dsh-xiaomu-skin",
-  "version": "1.0.0-rc.3",
+  "version": "1.0.0-rc.4",
   "description": "小睦的窗边，为 DSH 换上浅绿与夜色。",
   "type": "module",
   "main": "./lib/index.js",
@@ -26,7 +26,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node --check src/client.js && node --check src/details.js && node --check scripts/build.mjs",
+    "check": "node --check src/client.js && node --check src/details.js && node --check src/conversation.js && node --check scripts/build.mjs",
     "prepack": "npm run check && npm run build"
   },
   "engines": { "node": ">=20" }

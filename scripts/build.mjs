@@ -8,6 +8,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 const source = await readFile(path.join(root, 'src/client.js'), 'utf8');
 const details = await readFile(path.join(root, 'src/details.js'), 'utf8');
+const conversation = await readFile(path.join(root, 'src/conversation.js'), 'utf8');
 const css = (await Promise.all(['skin.css', 'surfaces.css'].map((name) => readFile(path.join(root, 'src', name), 'utf8')))).join('\n');
 const video = async (name) => `data:video/mp4;base64,${(await readFile(path.join(root, 'assets', name))).toString('base64')}`;
 const image = async (name) => `data:image/png;base64,${(await readFile(path.join(root, 'assets', name))).toString('base64')}`;
@@ -31,7 +32,8 @@ const config = {
 
 if (source.split('__XIAOMU_BUNDLE__').length !== 2) throw new Error('Expected one build configuration marker.');
 if (source.split('__XIAOMU_DETAILS__').length !== 2) throw new Error('Expected one detail module marker.');
+if (source.split('__XIAOMU_CONVERSATION__').length !== 2) throw new Error('Expected one conversation module marker.');
 await mkdir(path.join(root, 'lib'), { recursive: true });
-await writeFile(path.join(root, 'lib/client.js'), source.replace('__XIAOMU_BUNDLE__', JSON.stringify(config)).replace('__XIAOMU_DETAILS__', details.trim()));
+await writeFile(path.join(root, 'lib/client.js'), source.replace('__XIAOMU_BUNDLE__', JSON.stringify(config)).replace('__XIAOMU_DETAILS__', details.trim()).replace('__XIAOMU_CONVERSATION__', conversation.trim()));
 await writeFile(path.join(root, 'lib/index.js'), "export const name = 'xiaomu-skin';\nexport function apply() {}\n");
 console.log(`Built dsh-xiaomu-skin ${version} for the native DSH client.`);

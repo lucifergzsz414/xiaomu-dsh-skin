@@ -1,13 +1,13 @@
-/* Native DSH 0.1.1-rc.2 reading, settings and overlay surfaces.
+/* Native DSH reading, settings and overlay surfaces.
    The host continues to own sizing, placement, scrolling and every action. */
 
 /* Chat keeps its native reading column. Only actual text responses carry the
    existing Xiaomu avatar; an assistant step containing tools alone does not. */
-html[data-xiaomu-skin] [data-chat-flow-kind="assistant-step"]:not(:has(.Sxvs8a_root))::before {
+html[data-xiaomu-skin] [data-chat-flow-kind="assistant-step"]:not(:has(:is(.Sxvs8a_root, .hWmORq_root)))::before {
   content: none;
 }
 
-html[data-xiaomu-skin] [data-chat-flow-kind="assistant-step"]:has(.Sxvs8a_root)::before {
+html[data-xiaomu-skin] [data-chat-flow-kind="assistant-step"]:has(:is(.Sxvs8a_root, .hWmORq_root))::before {
   width: 40px;
   height: 44px;
   margin-bottom: 10px;
@@ -25,17 +25,20 @@ html[data-xiaomu-skin] .wSkVaW_tabActive::after {
   background: var(--xm-brass);
 }
 
-html[data-xiaomu-skin] .gdEzaW_bubble {
+html[data-xiaomu-skin] :is(.gdEzaW_bubble, .Sixlwa_bubble) {
   background: var(--dsw-specific-bubble);
   border-color: var(--dsw-alias-border-l2);
   box-shadow: inset -2px 0 0 color-mix(in srgb, var(--xm-rose) 38%, transparent);
 }
 
-html[data-xiaomu-skin] .Sxvs8a_body {
+html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) {
   min-width: 0;
+  --dsw-font-markdown-base: 400 var(--xm-message-size, 16px) / 1.75 var(--dsw-font-family, sans-serif);
+  font-size: var(--xm-message-size, 16px);
+  line-height: 1.75;
 }
 
-html[data-xiaomu-skin] .Md3f7G_turnStatus[role="status"] {
+html[data-xiaomu-skin] :is(.Md3f7G_turnStatus, .EvIC1a_turnStatus)[role="status"] {
   color: var(--dsw-alias-brand-text);
   background-image: linear-gradient(90deg,
     var(--dsw-alias-brand-text) 0%, var(--dsw-alias-brand-text) 40%,
@@ -43,23 +46,18 @@ html[data-xiaomu-skin] .Md3f7G_turnStatus[role="status"] {
     var(--dsw-alias-brand-text) 60%, var(--dsw-alias-brand-text) 100%);
 }
 
-html[data-xiaomu-skin] .Md3f7G_turnStatusClock {
+html[data-xiaomu-skin] :is(.Md3f7G_turnStatusClock, .EvIC1a_turnStatusClock) {
   color: var(--dsw-alias-label-secondary);
   -webkit-text-fill-color: currentColor;
 }
 
-html[data-xiaomu-skin] .Sxvs8a_body ._markdown_1r4m5_5 {
-  font-size: var(--xm-message-size, 16px);
-  line-height: 1.75;
-}
-
-html[data-xiaomu-skin] .Sxvs8a_body :is(h1, h2, h3) {
+html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) :is(h1, h2, h3) {
   color: var(--dsw-alias-label-primary);
   font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
   font-weight: 500;
 }
 
-html[data-xiaomu-skin] .Sxvs8a_body blockquote {
+html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) blockquote {
   color: var(--dsw-alias-label-secondary);
   background: var(--dsw-alias-bg-module-platform);
   border-left: 2px solid var(--xm-brass);
@@ -67,25 +65,25 @@ html[data-xiaomu-skin] .Sxvs8a_body blockquote {
   padding: 10px 14px;
 }
 
-html[data-xiaomu-skin] .Sxvs8a_body a {
+html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) a {
   color: var(--dsw-alias-brand-text);
   text-decoration: underline;
   text-decoration-color: var(--dsw-alias-border-l4);
   text-underline-offset: 3px;
 }
 
-html[data-xiaomu-skin] .Sxvs8a_body a:hover {
+html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) a:hover {
   text-decoration-color: currentColor;
 }
 
-html[data-xiaomu-skin] .Sxvs8a_body :not(pre) > code {
+html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) :not(pre) > code {
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 4px;
 }
 
 /* Code highlighting and copy controls remain native. Long source lines and
    tables scroll within their own surface instead of widening the chat. */
-html[data-xiaomu-skin] :is(.md-code-block, ._block_178r4_4) {
+html[data-xiaomu-skin] .md-code-block {
   min-width: 0;
   max-width: 100%;
   border: 1px solid var(--dsw-alias-border-l2);
@@ -93,12 +91,7 @@ html[data-xiaomu-skin] :is(.md-code-block, ._block_178r4_4) {
   --dsl-code-block-border-radius: 8px;
 }
 
-html[data-xiaomu-skin] ._banner_178r4_21 {
-  border-bottom: 1px solid var(--dsw-alias-border-l1);
-  background: var(--dsw-alias-bg-module-platform);
-}
-
-html[data-xiaomu-skin] :is(.md-code-block, ._block_178r4_4) pre {
+html[data-xiaomu-skin] .md-code-block pre {
   max-width: 100%;
   overflow-x: auto;
   white-space: pre;
@@ -106,7 +99,7 @@ html[data-xiaomu-skin] :is(.md-code-block, ._block_178r4_4) pre {
   overscroll-behavior-x: contain;
 }
 
-html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 {
+html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) .md-table-wide {
   box-sizing: border-box;
   border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 8px;
@@ -115,16 +108,16 @@ html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 {
   scrollbar-width: thin;
 }
 
-html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 th {
+html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) .md-table-wide th {
   background: var(--dsw-alias-bg-module-platform);
   color: var(--dsw-alias-label-primary);
 }
 
-html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 :is(th, td):first-child {
+html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) .md-table-wide :is(th, td):first-child {
   padding-left: 14px;
 }
 
-html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 :is(th, td):last-child {
+html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) .md-table-wide :is(th, td):last-child {
   padding-right: 14px;
 }
 
@@ -146,7 +139,7 @@ html[data-xiaomu-skin] :is(.o3BgMG_ioLabel, .CY-8Ka_ioLabel) {
   line-height: 20px;
 }
 
-html[data-xiaomu-skin] :is(.o3BgMG_terminalBody, .CY-8Ka_terminal, ._block_10eou_7) {
+html[data-xiaomu-skin] :is(.o3BgMG_terminalBody, .CY-8Ka_terminal) {
   border-color: var(--dsw-alias-border-l2);
   border-radius: 8px;
   --dsl-terminal-radius: 8px;
@@ -179,6 +172,7 @@ html[data-xiaomu-skin] .Mbwy4a_option {
 /* Settings: one paper-and-sage shell, with clear native selected states. No
    dimensions or overflow rules replace the existing responsive settings. */
 html[data-xiaomu-skin] .VOzbGW_panel {
+  box-sizing: border-box;
   border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 16px;
   background: var(--dsw-alias-bg-layer-1);
@@ -264,33 +258,29 @@ html[data-xiaomu-skin] .rtSEdW_cardBroken {
 
 /* The shared primitives render menus and submenus in their native portals.
    Their anchoring, hover bridges, focus management and danger rows stay intact. */
-html[data-xiaomu-skin] :is(._list_19372_8, ._submenu_19372_9) {
+html[data-xiaomu-skin] :is([role="menu"], [role="listbox"]) {
   border-color: var(--dsw-alias-border-l2);
   border-radius: 8px;
   background: var(--dsw-specific-menu);
   box-shadow: 0 5px 18px var(--xm-paper-shadow);
 }
 
-html[data-xiaomu-skin] ._item_19372_91 {
+html[data-xiaomu-skin] :is([role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]) {
   border-radius: 5px;
 }
 
-html[data-xiaomu-skin] ._item_19372_91._selected_19372_188:not(._danger_19372_193) {
-  background: var(--dsw-specific-sidebar-nav-item-active);
-}
-
-html[data-xiaomu-skin] ._dialog_15u5s_22 {
+html[data-xiaomu-skin] [role="dialog"]:not(.xm-opening):not(.xm-dialog) {
   border-color: var(--dsw-alias-border-l2);
   border-radius: 12px;
   background: var(--dsw-alias-bg-layer-1);
   box-shadow: 0 10px 28px var(--xm-paper-shadow);
 }
 
-html[data-xiaomu-skin] ._header_15u5s_45 {
+html[data-xiaomu-skin] [role="dialog"] > header {
   border-bottom: 1px solid var(--dsw-alias-border-l1);
 }
 
-html[data-xiaomu-skin] ._title_15u5s_53 {
+html[data-xiaomu-skin] [role="dialog"] > header :is(h1, h2, h3) {
   color: var(--dsw-alias-label-primary);
   font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
   font-size: 20px;
@@ -298,21 +288,13 @@ html[data-xiaomu-skin] ._title_15u5s_53 {
   font-weight: 400;
 }
 
-html[data-xiaomu-skin] ._toast_fvpz7_7 {
-  border: 1px solid var(--dsw-alias-border-l3);
-  border-radius: 8px;
-  color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-bg-layer-1);
-  box-shadow: 0 4px 16px var(--xm-paper-shadow);
-}
-
-html[data-xiaomu-skin] ._bubble_owhem_8 {
+html[data-xiaomu-skin] [role="tooltip"] {
   border: 1px solid var(--dsw-alias-border-l3);
   border-radius: 6px;
 }
 
 @media (max-width: 800px) {
-  html[data-xiaomu-skin] .Sxvs8a_body .md-table-wide {
+  html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) .md-table-wide {
     width: 100%;
     max-width: 100%;
     margin-left: 0;
@@ -335,11 +317,11 @@ html[data-xiaomu-skin] ._bubble_owhem_8 {
     margin-left: auto;
   }
 
-  html[data-xiaomu-skin] :is(.zGbnIq_title, .rtSEdW_title, .pbvGtq_heading, .qSYn7G_catalogHeading h3, ._title_15u5s_53) {
+  html[data-xiaomu-skin] :is(.zGbnIq_title, .rtSEdW_title, .pbvGtq_heading, .qSYn7G_catalogHeading h3) {
     font-size: 18px;
   }
 
-  html[data-xiaomu-skin] .Sxvs8a_body ._tableScroll_1r4m5_174 :is(th, td) {
+  html[data-xiaomu-skin] :is(.Sxvs8a_body, .hWmORq_body) .md-table-wide :is(th, td) {
     padding: 8px 12px;
   }
 }

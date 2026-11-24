@@ -4,6 +4,7 @@ window.__ModuleLoader__.load({
     const React = require('react');
     const { tokens, css, assets } = __XIAOMU_BUNDLE__;
     const installDetails = __XIAOMU_DETAILS__;
+    const installConversation = __XIAOMU_CONVERSATION__;
     const h = React.createElement;
 
     return {
@@ -26,6 +27,7 @@ window.__ModuleLoader__.load({
         } catch { /* A broken local preference should not prevent the native app from opening. */ }
 
         const subscribers = new Set();
+        const composerSubscribers = new Set();
         const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
         let active = false;
         let removeTokens;
@@ -36,6 +38,9 @@ window.__ModuleLoader__.load({
         let backgroundVideo;
         let details;
         let opening;
+        let nativeHeroFrame = false;
+        let removeLegacyVideo;
+        const backgroundVideos = new Map();
 
         const style = document.createElement('style');
         style.dataset.xiaomuStyle = 'true';
@@ -43,14 +48,13 @@ window.__ModuleLoader__.load({
         document.head.append(style);
 
         function updateMedia() {
-          const canPlay = active && settings.motion && !reducedMotion.matches && !document.hidden && !!home && !opening;
-          if (backgroundVideo) {
-            if (canPlay) {
-              const currentScene = scene;
-              const pending = backgroundVideo.play();
-              if (pending) pending.catch(() => currentScene?.classList.remove('xm-video-ready'));
+          const canPlay = active && settings.motion && !reducedMotion.matches && !document.hidden && !opening;
+          for (const [video, owner] of backgroundVideos) {
+            if (canPlay && owner.isConnected && video.getClientRects().length) {
+              const pending = video.play();
+              if (pending) pending.catch(() => owner.classList.remove('xm-video-ready'));
             } else {
-              backgroundVideo.pause();
+              video.pause();
             }
           }
           if (opening?.video) {
@@ -59,18 +63,44 @@ window.__ModuleLoader__.load({
           }
         }
 
+        function registerVideo(video, owner) {
+          backgroundVideos.set(video, owner);
+          updateMedia();
+          scheduleReconcile();
+          return () => {
+            if (backgroundVideos.get(video) !== owner) return;
+            backgroundVideos.delete(video);
+            video.pause();
+          };
+        }
+
+        function clearLegacyScene() {
+          removeLegacyVideo?.();
+          removeLegacyVideo = null;
+          if (backgroundVideo) {
+            backgroundVideo.pause();
+            backgroundVideo.removeAttribute('src');
+            backgroundVideo.load();
+          }
+          scene?.remove();
+          scene = null;
+          backgroundVideo = null;
+        }
+
         function reconcile() {
           frame = 0;
           if (!active) return;
-          const nextHome = document.querySelector('div[data-phase="hero"]');
+          if (nativeHeroFrame) clearLegacyScene();
+          else ensureLegacyScene();
+          const nextHome = nativeHeroFrame ? null : document.querySelector('[data-phase="hero"], [data-conversation-content][data-content-phase="hero"]');
           if (nextHome !== home) {
             home?.removeAttribute('data-xiaomu-home');
             home = nextHome;
             if (home) {
               home.dataset.xiaomuHome = 'true';
-              home.prepend(scene);
+              if (scene) home.prepend(scene);
             } else {
-              scene.remove();
+              scene?.remove();
             }
             updateMedia();
           }
@@ -78,18 +108,25 @@ window.__ModuleLoader__.load({
         }
 
         function scheduleReconcile(records) {
-          if (!active || frame) return;
+          if (!active) return;
+          const editors = 'textarea, [data-composer-input], [data-lexical-editor]';
+          const composerChanged = records?.some(record => {
+            if (record.type === 'attributes') return ['disabled', 'readonly', 'contenteditable', 'aria-disabled', 'aria-readonly'].includes(record.attributeName)
+              && (record.target.matches?.(editors) || record.target.closest?.('[data-composer-input]'));
+            return record.type === 'childList' && !record.target.closest?.('[data-xiaomu-owned]')
+              && [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType === 1
+                && (node.matches?.(editors) || node.querySelector?.(editors)));
+          });
+          if (composerChanged) {
+            composerSubscribers.forEach(notify => notify());
+          }
+          if (frame) return;
           if (records?.length && records.every((record) => record.target.closest?.('[data-xiaomu-owned]'))) return;
           frame = requestAnimationFrame(reconcile);
         }
 
-        function activate() {
-          if (active) return;
-          active = true;
-          document.documentElement.dataset.xiaomuSkin = 'true';
-          document.documentElement.style.setProperty('--xm-reading-avatar', `url("${assets.reading}")`);
-          removeTokens = ctx.theme.overrideTokens('dsh-xiaomu-skin', tokens);
-          details = installDetails(ctx, React);
+        function ensureLegacyScene() {
+          if (scene || nativeHeroFrame) return;
           scene = document.createElement('div');
           scene.className = 'xm-scene';
           scene.dataset.xiaomuOwned = 'true';
@@ -109,13 +146,24 @@ window.__ModuleLoader__.load({
           backgroundVideo.addEventListener('loadeddata', () => currentScene.classList.add('xm-video-ready'));
           backgroundVideo.src = assets.background;
           scene.append(poster, backgroundVideo);
+          removeLegacyVideo = registerVideo(backgroundVideo, scene);
+        }
+
+        function activate() {
+          if (active) return;
+          active = true;
+          document.documentElement.dataset.xiaomuSkin = 'true';
+          document.documentElement.style.setProperty('--xm-reading-avatar', `url("${assets.reading}")`);
+          removeTokens = ctx.theme.overrideTokens('dsh-xiaomu-skin', tokens);
+          details = installDetails(ctx, React);
           observer = new MutationObserver(scheduleReconcile);
-          observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-phase', 'aria-label', 'readonly', 'disabled'] });
+          observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-phase', 'data-content-phase', 'aria-label', 'readonly', 'disabled', 'contenteditable', 'aria-disabled', 'aria-readonly'] });
           reconcile();
         }
 
         function deactivate() {
           active = false;
+          for (const video of backgroundVideos.keys()) video.pause();
           observer?.disconnect();
           observer = null;
           cancelAnimationFrame(frame);
@@ -124,14 +172,7 @@ window.__ModuleLoader__.load({
           details = null;
           home?.removeAttribute('data-xiaomu-home');
           home = null;
-          if (backgroundVideo) {
-            backgroundVideo.pause();
-            backgroundVideo.removeAttribute('src');
-            backgroundVideo.load();
-          }
-          scene?.remove();
-          scene = null;
-          backgroundVideo = null;
+          clearLegacyScene();
           removeTokens?.();
           removeTokens = null;
           delete document.documentElement.dataset.xiaomuSkin;
@@ -228,7 +269,7 @@ window.__ModuleLoader__.load({
             return () => { dialog.close(); buttonRef.current?.focus(); };
           }, [showSettings]);
           return h(React.Fragment, null,
-            h('button', { ref: buttonRef, type: 'button', className: 'xm-sidebar-action', title: '小睦外观', 'aria-label': '小睦外观', onClick: () => setShowSettings(true) },
+            h('button', { ref: buttonRef, type: 'button', className: 'xm-sidebar-action', 'data-wide': String(props.wide), title: '小睦外观', 'aria-label': '小睦外观', onClick: () => setShowSettings(true) },
               h('img', { className: 'xm-sidebar-portrait', src: assets.idle, alt: '' }),
               props.wide ? h('span', null, h('strong', null, '……我在。'), h('small', null, '小睦 · 主题与外观')) : null),
             showSettings ? h('dialog', { ref: dialogRef, className: 'xm-dialog', 'aria-label': '小睦外观', onCancel: (event) => { event.preventDefault(); setShowSettings(false); } },
@@ -238,6 +279,18 @@ window.__ModuleLoader__.load({
 
         ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: 'xiaomu', label: '小睦外观', order: 90 }, AppearanceSettings));
         ctx.slots.inject('sidebar.footer.action', () => ctx.slots.register({ name: 'sidebar.footer.action', id: 'xiaomu', order: 10 }, SidebarAction));
+
+        const conversation = installConversation(ctx, React, {
+          assets,
+          getSettings: () => settings,
+          subscribe(notify) { subscribers.add(notify); return () => subscribers.delete(notify); },
+          subscribeComposerState(notify) { composerSubscribers.add(notify); return () => composerSubscribers.delete(notify); },
+          registerVideo,
+          onHeroFrameAvailable(available) {
+            nativeHeroFrame = available;
+            if (active) scheduleReconcile();
+          },
+        });
 
         ctx.effect(() => {
           update(settings);
@@ -249,8 +302,10 @@ window.__ModuleLoader__.load({
             document.removeEventListener('visibilitychange', updateMedia);
             reducedMotion.removeEventListener('change', updateMedia);
             deactivate();
+            conversation.dispose();
             style.remove();
             subscribers.clear();
+            composerSubscribers.clear();
           };
         }, 'xiaomu appearance and motion');
       },
