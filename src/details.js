@@ -25,6 +25,9 @@ function installXiaomuDetails(ctx, React) {
   const changedIcons = new Map();
   const settingsLabels = new Map();
   const ownedNodes = new Set();
+  const homeIntros = new WeakMap();
+  const headlineControls = 'button, a, input, select, textarea, [role="button"], [tabindex], [contenteditable="true"]';
+  const nativeHeadlineChildren = '.pXSMma_fishHitbox, .pXSMma_headlineText, .pXSMma_previewBadge, .pXSMma_titleGroup';
   const modelMenuSelector = '._7KE1Ra_menu[role="menu"]';
   const menuTabIndexes = new Map();
   let modelFocus = null;
@@ -110,22 +113,34 @@ function installXiaomuDetails(ctx, React) {
 
   function addHomeDetails(hero) {
     const headline = hero.querySelector('.pXSMma_headline');
-    if (headline && !hero.querySelector('.xm-home-intro')) {
-      const intro = remember(document.createElement('div'));
-      intro.className = 'xm-home-intro';
-      const eyebrow = document.createElement('div');
-      eyebrow.className = 'xm-home-eyebrow';
-      eyebrow.append(icon('leaf'), document.createTextNode('窗边，有个位置。'));
-      const title = document.createElement('h1');
-      title.className = 'xm-home-title';
-      title.textContent = '……从这里开始吧。';
-      const note = document.createElement('p');
-      note.className = 'xm-home-note';
-      note.textContent = '把想做的事写下来，我们接着往下做。';
-      intro.append(eyebrow, title, note);
-      headline.before(intro);
+    const existing = homeIntros.get(hero);
+    const customHeadline = headline && (
+      headline.querySelector(headlineControls)
+      || [...headline.children].some(child => !child.matches(nativeHeadlineChildren))
+      || (headline.parentElement.matches('.pXSMma_stack')
+        && [...headline.parentElement.children].some(child => child !== headline && child !== existing && !child.matches('.pXSMma_body')))
+    );
+    if (!headline || customHeadline || (existing && existing.nextElementSibling !== headline)) {
+      existing?.remove();
+      ownedNodes.delete(existing);
+      homeIntros.delete(hero);
+      if (!headline || customHeadline) return;
     }
-
+    if (existing?.isConnected) return;
+    const intro = remember(document.createElement('div'));
+    intro.className = 'xm-home-intro';
+    const eyebrow = document.createElement('div');
+    eyebrow.className = 'xm-home-eyebrow';
+    eyebrow.append(icon('leaf'), document.createTextNode('窗边，有个位置。'));
+    const title = document.createElement('h1');
+    title.className = 'xm-home-title';
+    title.textContent = '……从这里开始吧。';
+    const note = document.createElement('p');
+    note.className = 'xm-home-note';
+    note.textContent = '把想做的事写下来，我们接着往下做。';
+    intro.append(eyebrow, title, note);
+    headline.before(intro);
+    homeIntros.set(hero, intro);
   }
 
   function restoreIcon(svg, previous) {
@@ -148,15 +163,14 @@ function installXiaomuDetails(ctx, React) {
     for (const [selector, name] of iconRules) {
       for (const svg of document.querySelectorAll(selector)) {
         selected.add(svg);
+        if (changedIcons.has(svg) && svg.isConnected && svg.dataset.xmGlyph === name) continue;
         if (!changedIcons.has(svg)) changedIcons.set(svg, {
           marker: svg.getAttribute('data-xm-glyph'),
           image: svg.style.getPropertyValue('--xm-glyph-image'),
           priority: svg.style.getPropertyPriority('--xm-glyph-image'),
         });
-        if (svg.dataset.xmGlyph !== name) {
-          svg.dataset.xmGlyph = name;
-          svg.style.setProperty('--xm-glyph-image', iconUrls[name]);
-        }
+        svg.dataset.xmGlyph = name;
+        svg.style.setProperty('--xm-glyph-image', iconUrls[name]);
       }
     }
     for (const [svg, previous] of changedIcons) {

@@ -109,20 +109,30 @@ window.__ModuleLoader__.load({
 
         function scheduleReconcile(records) {
           if (!active) return;
-          const editors = 'textarea, [data-composer-input], [data-lexical-editor]';
-          const composerChanged = records?.some(record => {
-            if (record.type === 'attributes') return ['disabled', 'readonly', 'contenteditable', 'aria-disabled', 'aria-readonly'].includes(record.attributeName)
-              && (record.target.matches?.(editors) || record.target.closest?.('[data-composer-input]'));
-            return record.type === 'childList' && !record.target.closest?.('[data-xiaomu-owned]')
-              && [...record.addedNodes, ...record.removedNodes].some(node => node.nodeType === 1
-                && (node.matches?.(editors) || node.querySelector?.(editors)));
-          });
-          if (composerChanged) {
-            composerSubscribers.forEach(notify => notify());
+          const editors = 'textarea, [data-composer-input], [data-lexical-editor], [contenteditable="true"]';
+          let composerChanged = false;
+          let needsReconcile = !records?.length;
+          for (const record of records || []) {
+            const target = record.target;
+            if (target.closest?.('[data-xiaomu-owned]')) continue;
+            const insideEditor = target.closest?.(editors);
+            if (record.type === 'attributes') {
+              if (['disabled', 'readonly', 'contenteditable', 'aria-disabled', 'aria-readonly'].includes(record.attributeName)) {
+                composerChanged ||= !!insideEditor || target.matches?.('[contenteditable]') && !!target.closest?.('[data-composer-card]');
+              } else if (!insideEditor) {
+                needsReconcile = true;
+              }
+              continue;
+            }
+            if (insideEditor) continue;
+            for (const node of [...record.addedNodes, ...record.removedNodes]) {
+              if (node.nodeType !== 1 || node.matches('[data-xiaomu-owned]')) continue;
+              needsReconcile = true;
+              composerChanged ||= node.matches(editors) || !!node.querySelector(editors);
+            }
           }
-          if (frame) return;
-          if (records?.length && records.every((record) => record.target.closest?.('[data-xiaomu-owned]'))) return;
-          frame = requestAnimationFrame(reconcile);
+          if (composerChanged) composerSubscribers.forEach(notify => notify());
+          if (needsReconcile && !frame) frame = requestAnimationFrame(reconcile);
         }
 
         function ensureLegacyScene() {

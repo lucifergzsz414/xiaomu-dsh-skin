@@ -276,18 +276,6 @@ html[data-xiaomu-skin] [role="dialog"]:not(.xm-opening):not(.xm-dialog) {
   box-shadow: 0 10px 28px var(--xm-paper-shadow);
 }
 
-html[data-xiaomu-skin] [role="dialog"] > header {
-  border-bottom: 1px solid var(--dsw-alias-border-l1);
-}
-
-html[data-xiaomu-skin] [role="dialog"] > header :is(h1, h2, h3) {
-  color: var(--dsw-alias-label-primary);
-  font-family: "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
-  font-size: 20px;
-  line-height: 1.4;
-  font-weight: 400;
-}
-
 html[data-xiaomu-skin] [role="tooltip"] {
   border: 1px solid var(--dsw-alias-border-l3);
   border-radius: 6px;

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const area = path.resolve(project, '..');
+const sampleRoot = process.env.XIAOMU_DSH_SAMPLES || path.join(area, 'native-samples');
 const stage = process.argv[2] || 'candidate';
 assert.match(stage, /^[a-z0-9-]+$/i);
 const out = process.env.XIAOMU_NATIVE_LAYOUT_OUTPUT || path.join(area, 'native-layout-results');
@@ -39,7 +40,7 @@ function sidebarHtml(nativeCss, version, platform, width, height, collapsed, bra
   return documentHtml(nativeCss, '<aside style="width:' + width + 'px;height:' + height + 'px;flex:none;' + (platform === 'win32' ? 'margin-top:40px' : '') + '">' + slot('sidebar', root) + '</aside>', platform);
 }
 const report = { stage, boundary: 'Official 0.1.1-rc.2, 0.1.5-rc.1 and 0.2.2-rc.5 styles with representative sidebar, hero-frame, MarkdownText, settings and role-based surface DOM. Not full DSH startup or remote-user acceptance.', externalRequests: 0, pageErrors: [], cases: [] };
-report.settingsSchemaChanges = JSON.parse(await fs.readFile(path.join(area, 'native-samples/settings-prefix-changes.json'), 'utf8'));
+report.settingsSchemaChanges = JSON.parse(await fs.readFile(path.join(sampleRoot, 'settings-prefix-changes.json'), 'utf8'));
 function settingsHtml(modules, platform) {
   const find = suffix => modules.find(item => item.id.endsWith('/' + suffix + '.module.css'));
   const cls = (module, field, required = true) => {
@@ -68,7 +69,7 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 async function pageFor(context, html) { const page = await context.newPage(); page.on('pageerror', e => report.pageErrors.push(e.message)); await page.setContent(html); await page.addStyleTag({ content: sourceCss }); await page.evaluate(() => document.fonts.ready); return page; }
 try {
   for (const version of ['0.1.1-rc.2', '0.1.5-rc.1', '0.2.2-rc.5']) {
-    const modules = JSON.parse(await fs.readFile(path.join(area, 'native-samples', version, 'native-css-modules.json'), 'utf8'));
+    const modules = JSON.parse(await fs.readFile(path.join(sampleRoot, version, 'native-css-modules.json'), 'utf8'));
     const sidebar = modules.find(item => item.id.endsWith('/SidebarRoot.module.css'));
     assert.ok(sidebar, 'Official sidebar stylesheet missing.');
     const nativeCss = modules.map(item => item.css).join('\n');
@@ -101,7 +102,7 @@ try {
           const roleResult = await roles.evaluate(() => ({ menuRadius: getComputedStyle(document.querySelector('[role=menu]')).borderRadius, itemRadius: getComputedStyle(document.querySelector('[role=menuitem]')).borderRadius, dangerColor: getComputedStyle(document.querySelector('#danger')).color, dialogRadius: getComputedStyle(document.querySelector('[role=dialog]')).borderRadius, tooltipRadius: getComputedStyle(document.querySelector('[role=tooltip]')).borderRadius, statusBorder: getComputedStyle(document.querySelector('#native-status')).borderTopWidth }));
           roleResult.passed = roleResult.menuRadius === '8px' && roleResult.itemRadius === '5px' && roleResult.dangerColor === 'rgb(180, 30, 40)' && roleResult.dialogRadius === '12px' && roleResult.tooltipRadius === '6px' && roleResult.statusBorder === '0px';
           report.cases.push({ kind: 'semantic-surfaces', version, ...roleResult }); await roles.close();
-          const primitiveRoot = path.join(area, 'native-samples', version, 'dsh-client-ui-primitives/package');
+          const primitiveRoot = path.join(sampleRoot, version, 'dsh-client-ui-primitives/package');
           const markdownCss = await fs.readFile(path.join(primitiveRoot, version === '0.2.2-rc.5' ? 'src/markdown/MarkdownText.module.css' : 'lib/markdown/MarkdownText.module.css'), 'utf8');
           const prefix = version === '0.1.1-rc.2' ? 'Sxvs8a' : 'hWmORq';
           const message = '<section style="width:560px;--xm-message-size:20px;--xm-reading-avatar:linear-gradient(#426548,#426548);--dsw-font-markdown-base:400 16px/26px Arial;--dsw-alias-state-success-primary:#267d32;--dsw-alias-state-error-primary:#b23a44"><div id="text-flow" data-chat-flow-kind="assistant-step"><div class="' + prefix + '_root"><div class="' + prefix + '_body"><div class="markdown"><p id="prose">保留正文</p><div class="md-code-block"><pre><code id="code" style="font:13px/18px monospace;color:rgb(147,45,108)">const sample = 1;</code></pre></div></div></div></div></div><div id="tool-flow" data-chat-flow-kind="assistant-step"><div data-tool="Bash">工具输出</div></div><div class="o3BgMG_row" aria-expanded="true"><span class="o3BgMG_diffAdded">+3</span><span class="o3BgMG_diffRemoved">-2</span></div><div class="CY-8Ka_terminal"><pre id="terminal" style="font:13px/18px monospace;color:rgb(32,87,45)">output</pre></div></section>';
@@ -115,7 +116,7 @@ try {
       } finally { await context.close(); }
     }
   }
-  const latestModules = JSON.parse(await fs.readFile(path.join(area, 'native-samples/0.2.2-rc.5/native-css-modules.json'), 'utf8'));
+  const latestModules = JSON.parse(await fs.readFile(path.join(sampleRoot, '0.2.2-rc.5/native-css-modules.json'), 'utf8'));
   const latestSidebar = latestModules.find(item => item.id.endsWith('/SidebarRoot.module.css')).css;
   const lateContext = await browser.newContext({ viewport: { width: 1000, height: 780 }, deviceScaleFactor: 1.5 });
   await lateContext.route('**/*', route => { report.externalRequests++; return route.abort(); });
@@ -138,7 +139,7 @@ try {
     }
   } finally { await lateContext.close(); }
   for (const version of ['0.1.1-rc.2', '0.1.5-rc.1', '0.2.2-rc.5']) {
-    const settingsModules = JSON.parse(await fs.readFile(path.join(area, 'native-samples', version, 'settings-css-modules.json'), 'utf8'));
+    const settingsModules = JSON.parse(await fs.readFile(path.join(sampleRoot, version, 'settings-css-modules.json'), 'utf8'));
     for (const width of [1000, 560]) {
       const context = await browser.newContext({ viewport: { width, height: 780 } });
       await context.route('**/*', route => { report.externalRequests++; return route.abort(); });

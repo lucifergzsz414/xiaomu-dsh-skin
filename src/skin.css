@@ -52,17 +52,18 @@ html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed) .hHd-Xa_newSession:ho
 /* This stable native marker includes hero, chat, locked and approval input
    states. A frame must never take over any of their event handlers. */
 html[data-xiaomu-skin] [data-composer-card] {
-  border-color: var(--dsw-alias-border-l3);
+  --xm-composer-stroke: var(--dsw-alias-border-l3);
+  border-color: var(--xm-composer-stroke);
   border-radius: 12px;
   background: var(--dsw-specific-input-major);
   box-shadow:
-    0 0 0 3px var(--xm-paper-edge),
-    0 0 0 4px var(--dsw-alias-border-l2),
-    0 4px 16px var(--xm-paper-shadow);
+    inset 0 0 0 1px var(--xm-composer-stroke),
+    inset 0 0 0 3px var(--xm-paper-edge),
+    inset 0 4px 12px var(--xm-paper-shadow);
 }
 
 html[data-xiaomu-skin] [data-composer-card]:focus-within {
-  border-color: var(--xm-focus);
+  --xm-composer-stroke: var(--xm-focus);
 }
 
 html[data-xiaomu-skin] [data-composer-card] textarea::placeholder {
@@ -122,7 +123,10 @@ html[data-xiaomu-skin] :is(button, a, input, textarea, select, [contenteditable=
 /* The native shell still owns the navigation, session tree and collapse
    animation. Detail is added to its existing visual regions only. */
 html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed) .hHd-Xa_logoRow {
-  height: 72px;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 72px;
+  min-width: 0;
   margin-bottom: 12px;
   padding: 8px 2px 12px 4px;
 }
@@ -213,7 +217,10 @@ html[data-xiaomu-skin] .hHd-Xa_collapsed .xm-brand-mark svg {
 }
 
 html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed) .hHd-Xa_newSession {
-  height: 44px;
+  box-sizing: border-box;
+  height: auto;
+  min-height: 44px;
+  min-width: 0;
   margin-bottom: 16px;
   justify-content: flex-start;
   padding-inline: 16px;
@@ -260,28 +267,49 @@ html[data-xiaomu-skin] :is(.YDXeBa_sessionRow, .YDXeBa_searchResultRow)[aria-sel
   box-shadow: inset 2px 0 0 var(--xm-brass);
 }
 
-html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed) .xm-sidebar-action {
-  gap: 14px;
-  margin-top: 8px;
-  padding: 16px 6px 12px;
+html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed) .xm-sidebar-action[data-wide="true"] {
+  gap: 8px;
+  margin-top: 4px;
+  padding: 4px 6px;
+  overflow: clip;
   border-top: 1px solid var(--dsw-alias-border-l2);
   border-radius: 0;
 }
 
-html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed) .xm-sidebar-portrait {
-  width: 76px;
-  height: 84px;
+html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed) .xm-sidebar-action[data-wide="true"] .xm-sidebar-portrait {
+  width: var(--xm-sidebar-portrait-width, 40px);
+  height: var(--xm-sidebar-portrait-height, 44px);
 }
 
-html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed) .xm-sidebar-action strong {
+/* The list outlet adds a display:contents anchor around its action roots. */
+html[data-xiaomu-skin] :is(.hHd-Xa_footerActions, [data-slot="sidebar.footer.action"])
+  > .xm-sidebar-action[data-wide="true"] {
+  flex: 1 1 0;
+}
+
+@media (height > 760px) {
+  html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed)
+    :is(.hHd-Xa_footerActions, [data-slot="sidebar.footer.action"]):not(:has(> :not(.xm-sidebar-action, .xm-dialog, [hidden], [data-slot-error])))
+    > .xm-sidebar-action[data-wide="true"] {
+    --xm-sidebar-portrait-width: 76px;
+    --xm-sidebar-portrait-height: 84px;
+    --xm-sidebar-title-padding: 12px;
+    --xm-sidebar-title-decoration: '';
+    gap: 14px;
+    margin-top: 8px;
+    padding: 16px 6px 12px;
+  }
+}
+
+.xm-sidebar-action strong {
   position: relative;
-  padding-top: 12px;
+  padding-top: var(--xm-sidebar-title-padding, 0px);
 }
 
-html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed) .xm-sidebar-action strong::before {
-  content: '';
+.xm-sidebar-action strong::before {
+  content: var(--xm-sidebar-title-decoration, none);
   position: absolute;
-  top: 0;
+  top: 3px;
   left: 0;
   width: 26px;
   height: 1px;
@@ -293,7 +321,7 @@ html[data-xiaomu-skin] .hHd-Xa_root:not(.hHd-Xa_collapsed) .xm-sidebar-action st
 /* These are owned home decorations beside the unchanged native workspace,
    mode and input nodes. A starter only fills a draft; the host sends it. */
 html[data-xiaomu-skin] .pXSMma_root:has(.xm-home-intro) {
-  padding-inline: 16px;
+  padding-inline: var(--dsh-composer-side-clearance, 16px);
 }
 
 .xm-home-intro {
@@ -302,7 +330,10 @@ html[data-xiaomu-skin] .pXSMma_root:has(.xm-home-intro) {
   text-align: left;
 }
 
-html[data-xiaomu-skin] .pXSMma_root:has(.xm-home-intro) .pXSMma_headline {
+html[data-xiaomu-skin] .pXSMma_root .xm-home-intro + .pXSMma_headline:not(:has(
+  > :not(.pXSMma_fishHitbox, .pXSMma_headlineText, .pXSMma_previewBadge, .pXSMma_titleGroup),
+  :is(a, button, input, select, textarea, [tabindex], [role="button"], [contenteditable="true"])
+)) {
   display: none;
 }
 
@@ -374,12 +405,25 @@ html[data-xiaomu-skin] svg[data-xm-glyph] > * { opacity: 0; }
   display: none;
   flex-wrap: wrap;
   gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
-  margin: 8px 16px 0;
+  margin: 8px 0 0;
 }
 
 html[data-xiaomu-skin] :is([data-phase="hero"], [data-content-phase="hero"]) .xm-starter-row {
   display: flex;
+}
+
+html[data-xiaomu-skin] .wSkVaW_composerHero > [data-slot="conversation.input.dock"] > .xm-starter-row {
+  align-self: center;
+  width: min(var(--dsh-composer-card-max-width, 100%), calc(100% - 2 * var(--dsh-composer-side-clearance, 0px)));
+}
+
+/* The embedded card reserves another gutter inside the native input bar. */
+html[data-xiaomu-skin] .wSkVaW_embeddedBody .wSkVaW_composerHero > [data-slot="conversation.input.dock"] > .xm-starter-row {
+  width: min(var(--dsh-composer-card-max-width, 100%), calc(100% - 4 * var(--dsh-composer-side-clearance, 0px)));
 }
 
 .xm-starter {
@@ -454,10 +498,9 @@ html[data-xiaomu-skin] .xm-hero-frame[data-xiaomu-home] {
   isolation: isolate;
 }
 
-html[data-xiaomu-skin] .xm-hero-frame[data-xiaomu-home] > .xm-scene { display: block; }
-html[data-xiaomu-skin] .xm-hero-frame[data-xiaomu-home] > :not(.xm-scene) {
-  position: relative;
-  z-index: 1;
+html[data-xiaomu-skin] .xm-hero-frame[data-xiaomu-home] > .xm-scene {
+  display: block;
+  z-index: -1;
 }
 
 .xm-scene {
@@ -513,6 +556,7 @@ html[data-xiaomu-skin] :is(.Sxvs8a_root, .hWmORq_root) {
   display: flex;
   align-items: center;
   gap: 12px;
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   padding: 12px 6px;
@@ -526,8 +570,15 @@ html[data-xiaomu-skin] :is(.Sxvs8a_root, .hWmORq_root) {
 
 .xm-sidebar-action:hover { background: var(--dsw-alias-bg-layer-2); }
 .xm-sidebar-portrait { width: 56px; height: 64px; object-fit: contain; flex: 0 0 auto; }
-.xm-sidebar-action strong { display: block; font-family: "SimSun", serif; font-size: 17px; font-weight: 400; }
-.xm-sidebar-action small { display: block; margin-top: 8px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
+.xm-sidebar-action > span { min-width: 0; }
+.xm-sidebar-action :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xm-sidebar-action strong { font-family: "SimSun", serif; font-size: 17px; font-weight: 400; }
+.xm-sidebar-action small { margin-top: 4px; font-size: 12px; color: var(--dsw-alias-label-secondary); }
 .xm-sidebar-action[data-wide="false"] { padding: 8px 0; justify-content: center; }
 .xm-sidebar-action[data-wide="false"] .xm-sidebar-portrait { width: 30px; height: 36px; }
 
@@ -593,11 +644,24 @@ html[data-xiaomu-skin] :is(.Sxvs8a_root, .hWmORq_root) {
   .xm-setting-row input[role="switch"]::before { transition: none; }
 }
 
-@media (min-width: 1200px) {
-  html[data-xiaomu-skin] .wSkVaW_root[data-phase="hero"] .wSkVaW_composerHero {
+html[data-xiaomu-skin] :is(.wSkVaW_root[data-phase="hero"], .wSkVaW_embeddedBody[data-content-phase="hero"])
+  .wSkVaW_composerSeat:has(.wSkVaW_composerHero) {
+  container: xm-hero-composer / inline-size;
+}
+
+html[data-xiaomu-skin] :is(.wSkVaW_root[data-phase="hero"], .wSkVaW_embeddedBody[data-content-phase="hero"])
+  .wSkVaW_composerHero {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: calc(100% - 64px);
+}
+
+@container xm-hero-composer (min-width: 960px) {
+  html[data-xiaomu-skin] :is(.wSkVaW_root[data-phase="hero"], .wSkVaW_embeddedBody[data-content-phase="hero"])
+    .wSkVaW_composerHero {
     align-self: flex-start;
-    width: min(640px, calc(100% - 64px));
-    margin-left: 32px;
+    width: 640px;
+    margin-inline-start: 32px;
   }
 }
 
