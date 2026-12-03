@@ -1,6 +1,6 @@
 {
   "name": "dsh-xiaomu-skin",
-  "version": "1.0.0-rc.4",
+  "version": "1.0.0",
   "description": "小睦的窗边，为 DSH 换上浅绿与夜色。",
   "type": "module",
   "main": "./lib/index.js",

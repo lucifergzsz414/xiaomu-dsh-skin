@@ -1,59 +1,37 @@
 # 小睦的窗边 · DSH 皮肤
 
-纸白底上铺开浅绿，带一点琴身粉，窗边的小睦在背景里轻轻动着。这是给 DeepSeek Harness（DSH）安装的小睦主题皮肤插件。
+给 DeepSeek Harness（DSH）换一扇窗。白天是奶白和浅绿，夜里换成深绿。小睦坐在窗边，打开页面时有一段五秒的雨景片头，按 Esc 就能跳过。
 
-当前兼容试用包为 **1.0.0-rc.4**。这次一起适配了旧版与新版的输入接口、首页容器、桌面侧栏和聊天样式。
+**当前正式版 1.0.0**　[下载 Windows 安装包](https://github.com/lucifergzsz414/xiaomu-dsh-skin/releases/download/v1.0.0/xiaomu-dsh-skin-1.0.0-windows.zip) · [发布说明与校验文件](https://github.com/lucifergzsz414/xiaomu-dsh-skin/releases/tag/v1.0.0) · [旧版 RC2](https://github.com/lucifergzsz414/xiaomu-dsh-skin/releases/tag/v1.0.0-rc.2)
 
-[此前的 RC2 发布页](https://github.com/lucifergzsz414/xiaomu-dsh-skin/releases/tag/v1.0.0-rc.2)
+## 安装或升级
 
-主题、品牌和外观入口继续通过 DSH 原生服务与插槽接入；原来的工作区、会话、模型、按钮和片头保留。
-
-## 这次兼容了什么
-
-- **侧栏**：覆盖网页、Windows 和 macOS 桌面布局，以及可点击和只读两种品牌容器。
-- **首页**：新版使用原生首页框架插槽，旧版保留原有背景路径；切换聊天或暂停皮肤时保留原生输入节点。
-- **快捷入口**：通过原生草稿接口填入文字，跟随当前输入框的可编辑状态。新版保留选中文字、引用和附件；旧版含引用的草稿由原生输入框继续编辑。
-- **聊天与弹窗**：适配独立聊天模块，正文大小使用共享 Markdown 的字体变量，菜单、弹窗和提示使用语义标记。
-
-已对照官方 **0.1.1-rc.2、0.1.5-rc.1、0.2.2-rc.5** 的组件样式和公开接口进行隔离验证，包含缩放、折叠、只读、草稿与暂停恢复。其他电脑上的完整启动和实际操作，请按下方步骤试装确认。
-
-## 界面与设置
-
-- **视觉范围**：窗边小睦动态背景配 Q 版标识，首页、侧栏、聊天、设置、弹窗、终端和文件差异详情采用一致风格；工作区、模型、工具、原有按钮和会话仍由 DSH 原生处理。
-- **五秒片头**：启用皮肤后，页面初始化会自动播放五秒静音片头，结尾为「小睦 × DSH」。可跳过或按 `Esc` 关闭，也能在小睦外观里随时重播。
-- **外观选项**：支持背景动画开关、背景强度和正文大小（16 / 18 / 20px），可暂停皮肤并恢复；偏好保存在同一浏览器及地址下。
-
-## 下载与安装
-
-请先确认本机已安装 DSH、Node.js 20 或更新版本，以及 DSH 原生插件管理使用的 pnpm。
-
-本次提供的 `xiaomu-dsh-skin-1.0.0-rc.4-compatibility.zip` 包含原生插件 `dsh-xiaomu-skin-1.0.0-rc.4.tgz`、`先看这里.md` 和 `SHA256SUMS.txt`。
-
-解压 ZIP，在 `.tgz` 所在文件夹打开 PowerShell，原样运行：
+先准备好 Windows 上的 DSH、Node.js 20 或更高版本，以及 DSH 插件管理使用的 pnpm。解压 ZIP，保留解压目录。在有 `dsh-xiaomu-skin-1.0.0.tgz` 的文件夹打开 PowerShell，运行：
 
 ```powershell
-$skinPackagePath = (Resolve-Path -LiteralPath '.\dsh-xiaomu-skin-1.0.0-rc.4.tgz').Path
-dsh plugin --profile web add ('"' + $skinPackagePath + '"')
+$skinPackagePath = (Resolve-Path -LiteralPath '.\dsh-xiaomu-skin-1.0.0.tgz').Path
+$quote = if ($PSVersionTable.PSVersion -lt [version]'7.3' -or $PSNativeCommandArgumentPassing -eq 'Legacy') { '\"' } else { '"' }
+dsh plugin --profile web add ($quote + $skinPackagePath + $quote)
 ```
 
-装完后重开对应配置的 DSH 并刷新页面。命令中的 `web` 是配置名；使用其他配置或自定义 `DSH_HOME` 时，请在原来的 DSH 环境中运行并换成实际配置名。升级用同一安装命令即可。
+`web` 是配置名。若你使用其他配置或自定义 `DSH_HOME`，在平时运行 DSH 的环境中使用自己的配置名。从旧版升级也用这条命令。等手头工作结束，下次正常打开对应配置的 DSH 并刷新页面，即可看到新版。
+
+## 日常使用
+
+- 点击侧栏的小睦，或打开「设置 → 小睦外观」，可以切换背景动画、调整浓淡和正文字号，也能重播片头。外观偏好保存在当前浏览器和地址下。
+- 打开右侧分栏后，窗景和首页输入区会随主区宽度调整。侧栏按钮较多时，小睦名片会收紧，给其他插件留出位置。
+- 首页快捷入口使用 DSH 的草稿接口；会话、工作区、模型选择、终端和文件差异沿用 DSH 原来的操作。
 
 ## 暂停与卸载
 
-- **暂停与恢复**：点击侧栏小睦，或在 **设置 → 小睦外观 → 小睦皮肤** 切换开关，即时生效。
-- **完整卸载**：在原来的 DSH 环境中运行下面命令（按需替换 `web`），再重开对应配置的 DSH 并刷新页面，会话、工作区和模型设置都会保留：
+想暂时换回原来的界面，在「小睦外观」关闭皮肤开关即可。完整卸载请在同一个配置里运行：
 
 ```powershell
 dsh plugin --profile web remove dsh-xiaomu-skin
 ```
 
-## 试装验收与反馈
+下次打开该配置并刷新页面后，DSH 恢复原生外观。可以用 `dsh plugin --profile web list` 查看其他已安装插件。
 
-顺手核对这 4 项即可：
+## 兼容与反馈
 
-1. 初次启动是否自动播放五秒片头，首页与侧栏皮肤是否正常显示。
-2. 切换外观开关、调整背景强度和字号后刷新页面确认偏好保留，并试一次暂停与恢复。
-3. 工作区、模型菜单、设置等 DSH 原生操作是否正常。
-4. 完整卸载并重启刷新后，是否恢复原生外观。
-
-欢迎在 [Issues](https://github.com/lucifergzsz414/xiaomu-dsh-skin/issues) 反馈，提供 **Windows / DSH / 浏览器版本**、**首次安装或升级**、**失败步骤和截图** 即可。
+样式和接口测试覆盖 DSH `0.1.1-rc.2`、`0.1.5-rc.1`、`0.2.2-rc.5` 的组件样本，包括侧栏缩放、窄窗、右侧分栏以及与其他插件同时使用的布局。在其他版本遇到问题，欢迎附上 DSH 版本、配置名、复现步骤和截图。[提交问题](https://github.com/lucifergzsz414/xiaomu-dsh-skin/issues)
